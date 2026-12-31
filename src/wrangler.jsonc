@@ -1,0 +1,6 @@
+{
+  "name": "careernova",
+  "main": "src/worker.py",
+  "compatibility_date": "2026-12-29",
+  "compatibility_flags": ["python_workers"]
+}

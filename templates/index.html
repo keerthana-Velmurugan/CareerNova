@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI CAREER ASSISTANT</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">Career<span>Nova</span></a><span class="tag">SMART CAREER TOOL</span></header>
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">● AI-POWERED RESUME REVIEW</p>
+    <h1>Build a Resume That <br><em>Gets You Noticed</em></h1>
+    <p class="intro">Compare your resume with a job description, identify matching keywords and discover practical ways to improve your application.</p>
+  </section>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  <section class="panel">
+    <form method="post" enctype="multipart/form-data" id="analyzeForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="resume">01 / UPLOAD YOUR RESUME</label>
+          <label class="upload" for="resume">
+            <span class="upload-icon">↑</span><strong id="fileName">Choose your resume</strong>
+            <small>PDF, DOCX or TXT · Maximum 5 MB</small>
+            <input type="file" id="resume" name="resume" accept=".pdf,.docx,.txt" required>
+          </label>
+        </div>
+        <div class="field">
+          <label for="job_description">02 / JOB DESCRIPTION</label>
+          <textarea id="job_description" name="job_description" placeholder="Paste the job description here..." required>{{ request.form.get('job_description', '') }}</textarea>
+          <small>Use the complete job description for a more useful comparison.</small>
+        </div>
+      </div>
+      <button class="primary" id="submitBtn" type="submit">Analyze my resume <span>→</span></button>
+    </form>
+  </section>
+  {% if result %}
+  <section class="results" id="results">
+    <div class="result-head"><div><p class="eyebrow">● ANALYSIS COMPLETE</p><h2>Your resume report</h2></div><div class="score" style="--score:{{ result.score }}"><div><b>{{ result.score }}%</b><small>keyword match</small></div></div></div>
+    <p class="note">This is a basic keyword comparison tool, not a real ATS score or a hiring prediction.</p>
+    <div class="stats">
+      <div><b>{{ result.word_count }}</b><small>Resume words</small></div>
+      <div><b>{{ result.matched|length }}</b><small>Matched keywords</small></div>
+      <div><b>{{ result.missing|length }}</b><small>Missing keywords</small></div>
+    </div>
+    <div class="cards">
+      <article class="card"><h3>Matched keywords</h3><div class="chips">{% for item in result.matched %}<span class="chip good">{{ item }}</span>{% else %}<small>None found.</small>{% endfor %}</div></article>
+      <article class="card"><h3>Keywords to review</h3><div class="chips">{% for item in result.missing %}<span class="chip missing">{{ item }}</span>{% else %}<small>All extracted keywords matched.</small>{% endfor %}</div></article>
+      <article class="card"><h3>Skills detected</h3><div class="chips">{% for item in result.detected_skills %}<span class="chip good">{{ item }}</span>{% else %}<small>No known skills detected.</small>{% endfor %}</div></article>
+      <article class="card"><h3>Job skills not detected</h3><div class="chips">{% for item in result.missing_skills %}<span class="chip missing">{{ item }}</span>{% else %}<small>No missing listed skills.</small>{% endfor %}</div></article>
+    </div>
+    <article class="card"><h3>Resume section checklist</h3><div class="checklist">{% for name, present in result.sections.items() %}<div><span class="{{ 'yes' if present else 'no' }}">{{ '✓' if present else '!' }}</span>{{ name }}<small>{{ 'Detected' if present else 'Review' }}</small></div>{% endfor %}</div></article>
+    <article class="card"><h3>Recommended improvements</h3><ol class="tips">{% for tip in result.tips %}<li>{{ tip }}</li>{% endfor %}</ol></article>
+  </section>
+  {% endif %}
+  <footer>&copy;2027 CareerNova. All rights Reserved. Designed & Developed by Keerthana Velmurugan.  <span>AI-Powered Career Intelligence Platform</span></footer>
+</main>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
